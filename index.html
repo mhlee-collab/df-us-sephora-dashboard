@@ -2036,7 +2036,7 @@ function syncCostChips_(){
 //  통합 탭
 // ═══════════════════════════════════════════════════════════════════════════════
 function buildMainOptions(){
-  var months = uniqSorted(D.commerce.map(function(r){ return r.date.slice(0,7); }));
+  var months = uniqSorted(mainRows_().map(function(r){ return r.date.slice(0,7); }));
   fillOptions('ddPanel-month', 'month',
     months.map(function(m){ return { value:m.slice(5,7), label:monthLabel(m.slice(5,7)) }; }),
     function(){ refreshMain(true); });
@@ -2046,9 +2046,34 @@ function buildMainOptions(){
     function(){ refreshMain(true); });
 }
 
+// 통합 탭 날짜 = 이커머스 날짜 + 실매출에만 있는 날짜 (2026-11-30 민경 「어노브처럼 실매출 날짜도 합치게」)
+// 이커머스(RAW_commerce)가 늦게 들어와도 실매출이 있는 날은 통합 탭에 그린다 — 어노브 getFiltered ③ 과 같은 기준.
+// 그 날은 방문·주문 0 인 빈 행 하나만 더한다. 매출은 sumRows·mainChartData 가 D.salesByDate 에서 날짜당 한 번 더한다.
+// 🛑 통합 탭 전용. SKU·유입·온라인매출 탭은 D.commerce 를 그대로 쓴다.
+function mainWeekOf_(d){                    // 그 날짜가 들어가는 주차(일~토). 대시보드 주차 밖이면 null
+  var t = Date.parse(d + 'T00:00:00Z');
+  for (var i = 0; i < D.weeks.length; i++){
+    var a = Date.parse(D.weeks[i].anchor + 'T00:00:00Z');
+    if (t >= a && t < a + 7 * 86400000) return D.weeks[i];
+  }
+  return null;
+}
+function mainRows_(){
+  var have = {}, extra = [];
+  D.commerce.forEach(function(r){ have[r.date] = 1; });
+  Object.keys(D.salesByDate).sort().forEach(function(d){
+    if (have[d]) return;
+    var w = mainWeekOf_(d);
+    if (!w) return;
+    extra.push({ date:d, year:+d.slice(0,4), month:d.slice(5,7), week:w.key, anchor:w.anchor,
+                 sku:'', visits:0, orders:0, sales:0, cvr:0, salesOnly:true });
+  });
+  return extra.length ? D.commerce.concat(extra) : D.commerce;
+}
+
 // 통합 탭 필터 통과 행
 function mainFiltered(){
-  return D.commerce.filter(function(r){
+  return mainRows_().filter(function(r){
     var mOk = selMonths.size === 0 || selMonths.has(r.month);
     var wOk = selWeeks.size  === 0 || selWeeks.has(r.week);
     return mOk && wOk;
@@ -2085,7 +2110,7 @@ function prevPeriodRows(){
     var n = idx.length, minI = idx[0];
     if (minI - n < 0) return null;
     var prevKeys = order.slice(minI - n, minI);
-    var rows = D.commerce.filter(function(r){ return prevKeys.indexOf(r.week) >= 0; });
+    var rows = mainRows_().filter(function(r){ return prevKeys.indexOf(r.week) >= 0; });
     if (!rows.length) return null;
     return { rows:rows, label: prevKeys.length === 1 ? weekLabel(prevKeys[0])
                               : weekLabelShort(prevKeys[0]) + '~' + weekLabelShort(prevKeys[prevKeys.length-1]),
@@ -2096,7 +2121,7 @@ function prevPeriodRows(){
     var pm = String(parseInt(mm,10) - 1);
     if (parseInt(mm,10) - 1 < 1) return null;
     pm = pm.length < 2 ? '0' + pm : pm;
-    var prows = D.commerce.filter(function(r){ return r.month === pm; });
+    var prows = mainRows_().filter(function(r){ return r.month === pm; });
     if (!prows.length) return null;
     return { rows:prows, label: monthLabel(pm), cmp:'MoM' };
   }
@@ -2203,7 +2228,7 @@ function mainRecent(){
   var curKey = shown[shown.length - 1].key;
 
   // 전체 데이터 기준 기간 순서
-  var all = uniqSorted(D.commerce.map(function(r){ return periodKey(r, mainPeriod); }))
+  var all = uniqSorted(mainRows_().map(function(r){ return periodKey(r, mainPeriod); }))
     .sort(function(a,b){
       var ka = periodSortKey(a, mainPeriod), kb = periodSortKey(b, mainPeriod);
       return ka < kb ? -1 : (ka > kb ? 1 : 0);
@@ -2213,7 +2238,7 @@ function mainRecent(){
   var prevKey = all[i - 1];
 
   function agg(key){
-    var rows = D.commerce.filter(function(r){ return periodKey(r, mainPeriod) === key; });
+    var rows = mainRows_().filter(function(r){ return periodKey(r, mainPeriod) === key; });
     return sumRows(rows);
   }
   var c = agg(curKey), p = agg(prevKey);
