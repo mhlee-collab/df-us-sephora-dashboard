@@ -4243,8 +4243,16 @@ function renderSkuMixChart(){
             title: sellTooltipTitle(),
             label: function(ctx){
               return '  ' + ctx.dataset.label + ': ' + skuFmtPlotted(ctx.parsed.y);
+            },
+            // 합계 (2026-12-01 민경 「마우스 오버했을 때 합계도」) — 어노브 SKU 실매출 툴팁처럼. 0이라 숨긴 계열도 더한다
+            footer: function(items){
+              if (!items.length) return '';
+              var i = items[0].dataIndex, t = 0;
+              items[0].chart.data.datasets.forEach(function(d){ t += +d.data[i] || 0; });
+              return '합계: ' + skuFmtPlotted(t);
             }
-          }
+          },
+          footerColor: '#222', footerFont: { weight: '600' }, footerMarginTop: 6
         }
       },
       scales: {
