@@ -9712,6 +9712,106 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
 })();
 </script>
 
+<script id="tdl-module">
+// 2026-12-02 모든 표 공통 — 표 오른쪽 위 「⬇ 표 다운로드」 버튼 (엑셀에서 바로 열리는 CSV)
+//  · 화면에 보이는 글자 그대로 내려받는다(지금 고른 기간·국가·통화·단위 기준). 강조 배지(전일·지난주·진행 중)는 뺀다
+//  · 합쳐진 칸(rowspan·colspan)은 풀어서 칸마다 같은 값을 채운다 — 엑셀에서 거르기·정렬이 되게
+//  · 숨겨진 행(접힘·필터)은 빼고, 숨겨진 표 전체(접힌 상세 표)는 펼쳤을 때 버튼이 보인다
+//  · 표가 다시 그려질 때마다(MutationObserver) 버튼이 없으면 다시 붙인다. 행이 1줄뿐인 표·.tdl-skip 표는 붙이지 않는다
+(function(){
+  if(window.__tdl)return;window.__tdl=1;
+  var st=document.createElement('style');
+  st.textContent='.tdl-bar{display:flex;justify-content:flex-end;margin:0 0 4px;}'+
+    '.tdl-btn{font-size:10.5px;line-height:1;padding:4px 9px;border:1px solid #c9ccd4;border-radius:6px;background:#fff;color:#4b5563;cursor:pointer;white-space:nowrap;}'+
+    '.tdl-btn:hover{background:#f3f4f6;color:#1D2847;border-color:#9ca3af;}'+
+    '@media print{.tdl-bar{display:none!important;}}';
+  document.head.appendChild(st);
+  var SKIP='.tsx-b,.tsx-bi,.dmd-hl-badge,.dmd-ing-badge,.tdl-bar,button,script,style';
+  function txt(c){
+    var k=c.cloneNode(true);k.querySelectorAll(SKIP).forEach(function(e){e.remove();});
+    k.querySelectorAll('br').forEach(function(b){b.replaceWith(' ');});
+    return (k.textContent||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();
+  }
+  function rowHidden(tr){if(tr.hidden)return true;var cs=getComputedStyle(tr);return cs.display==='none'||cs.visibility==='collapse';}
+  function grid(tb){
+    var G=[],rr=0;
+    for(var r=0;r<tb.rows.length;r++){
+      var tr=tb.rows[r];if(rowHidden(tr))continue;
+      G[rr]=G[rr]||[];var c=0,cs=tr.cells;
+      for(var i=0;i<cs.length;i++){
+        var cell=cs[i];while(G[rr][c]!==undefined)c++;
+        var t=txt(cell);
+        for(var a=0;a<Math.max(1,cell.rowSpan);a++)for(var b=0;b<Math.max(1,cell.colSpan);b++){(G[rr+a]=G[rr+a]||[])[c+b]=t;}
+        c+=Math.max(1,cell.colSpan);
+      }
+      rr++;
+    }
+    var w=0;G.forEach(function(row){w=Math.max(w,row.length);});
+    return G.map(function(row){var o=[];for(var j=0;j<w;j++)o.push(row[j]===undefined?'':row[j]);return o;})
+            .filter(function(row){return row.some(function(v){return v!=='';});});
+  }
+  function q(v){return /[",\r\n]/.test(v)||/^\s|\s$/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+  function own(e){var t='';e.childNodes.forEach(function(x){if(x.nodeType===3)t+=' '+x.textContent;});return t.replace(/\s+/g,' ').trim();}
+  var HEAD='.sec-hdr,.chart-sec-title,.ttl,h1,h2,h3', NOISE='table,.tdl-bar,select,button,label,.leg,.chart-note,.note,script,style,[class*="badge"]';
+  function titleOf(tb){   // 표 위쪽으로 거슬러 올라가 가장 가까운 섹션 제목 + (같은 카드 안의) 표 이름표
+    var card=tb.closest('.chart-card')||tb.parentElement,w=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT),e,lab='',n=0;
+    w.currentNode=tb;
+    while((e=w.previousNode())&&n<5000){n++;
+      if(e.contains(tb)||e.closest(NOISE))continue;
+      if(e.matches(HEAD)){
+        var k=e.cloneNode(true);k.querySelectorAll('.note,[class*="badge"],button,select,.tdl-bar').forEach(function(x){x.remove();});
+        var t=k.textContent.replace(/\s+/g,' ').replace(/^[▸▾]\s*/,'').trim();
+        if(t)return lab&&lab!==t&&t.indexOf(lab)<0?t+' - '+lab:t;
+      }
+      if(!lab&&card.contains(e)&&/^(DIV|P|H4|H5)$/.test(e.tagName)){var s=own(e).replace(/\(\s*\)/g,'').trim();if(s.length>1&&s.length<=60&&/[A-Za-z가-힣]/.test(s))lab=s;}
+    }
+    return lab||tb.id||'표';
+  }
+  function fname(tb){
+    var pg=document.getElementById('pageTitle'),d=new Date(),
+        ds=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+    var parts=[(document.title||'대시보드').split(/[·|—-]/)[0].trim(),pg?txt(pg):'',titleOf(tb).slice(0,60),ds].filter(Boolean);
+    return parts.join('_').replace(/[\\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()+'.csv';
+  }
+  function download(tb){
+    var G=grid(tb);if(!G.length){alert('내려받을 행이 없습니다.');return;}
+    var csv='\ufeff'+G.map(function(r){return r.map(q).join(',');}).join('\r\n');
+    if(window.__tdlTest){window.__tdlLast={name:fname(tb),csv:csv,rows:G.length};return;}   // 점검용 — 파일을 내려받지 않고 결과만 남긴다
+    var a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.href=u;a.download=fname(tb);document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(u);a.remove();},1000);
+  }
+  function host(tb){   // 가로 스크롤 상자 밖에 버튼을 둔다(스크롤해도 버튼이 같이 밀리지 않게)
+    var h=tb,p=tb.parentElement;
+    for(var i=0;i<2&&p&&p!==document.body;i++){
+      var cs=getComputedStyle(p);
+      if(/(auto|scroll|hidden)/.test(cs.overflowX)||p.children.length===1){h=p;p=p.parentElement;}else break;
+    }
+    return h;
+  }
+  function attach(tb){
+    if(tb.closest('.tdl-skip,#tip,.tooltip,[role="tooltip"]')||tb.classList.contains('tdl-skip'))return;
+    if(tb.rows.length<2)return;
+    var b=tb.__tdl;if(b&&b.isConnected&&b.__tb===tb)return;
+    var h=host(tb);
+    var prev=h.previousElementSibling;
+    if(prev&&prev.classList&&prev.classList.contains('tdl-bar')){prev.__tb=tb;tb.__tdl=prev;return;}
+    var bar=document.createElement('div');bar.className='tdl-bar';
+    var btn=document.createElement('button');btn.type='button';btn.className='tdl-btn';btn.textContent='⬇ 표 다운로드';
+    btn.title='지금 화면에 보이는 표를 CSV(엑셀)로 내려받습니다';
+    btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();download(bar.__tb||tb);});
+    bar.appendChild(btn);bar.__tb=tb;tb.__tdl=bar;
+    h.parentNode.insertBefore(bar,h);
+  }
+  var busy=false,tm=null;
+  function run(){if(busy)return;busy=true;try{document.querySelectorAll('table').forEach(function(tb){try{attach(tb);}catch(e){}});}finally{setTimeout(function(){busy=false;},0);}}
+  function later(){clearTimeout(tm);tm=setTimeout(run,150);}
+  new MutationObserver(function(){if(!busy)later();}).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('click',later,true);
+  later();
+})();
+</script>
+
 </body>
 </html>
 
