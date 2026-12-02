@@ -31,7 +31,7 @@
 // 상태가 될 수 있다. 토큰 없이 /exec 를 호출하면 이 값이 돌아오므로
 // 밖에서 배포 상태를 바로 확인할 수 있다.
 // 🛑 Code.gs 를 고치면 이 값을 함께 올린다.
-var CODE_VERSION = '2026-11-13-ads';
+var CODE_VERSION = '2026-12-01-unport';
 
 // 이 배포가 실제로 거는 검사 목록. 토큰 없이 /exec 를 부르면 함께 돌아온다.
 // audience 가 빠져 있으면 옛 코드가 배포돼 있다는 뜻이다 (→ 새 버전으로 재배포).
@@ -219,8 +219,24 @@ function doGet(e) {
     }
   }
 
-  // ── 3. 캐시 우선 반환 (프리워밍된 Drive JSON) ─────────────────────────────
+  // ── 2-1. 어노브 형식 (?fmt=un) — UnPort.gs (2026-12-01) ─────────────────────
   var forceFresh = String(p.fresh || '') === '1';
+  if (String(p.fmt || '') === 'un') {
+    if (!forceFresh) {
+      try { var cu = readUnCache_(); if (cu) return jsonOutRaw_(cu); }
+      catch (ue) { Logger.log('어노브 형식 캐시 읽기 실패 → 라이브: ' + ue.message); }
+    }
+    try {
+      var pu = buildPayloadUn_();
+      pu.servedFrom = 'live';
+      if (forceFresh) { try { writeUnCache_(pu); } catch (we2) { Logger.log('어노브 형식 캐시 쓰기 실패: ' + we2.message); } }
+      return jsonOut_(pu);
+    } catch (err2) {
+      return jsonOut_({ error: 'DATA_READ_FAILED', detail: err2.message });
+    }
+  }
+
+  // ── 3. 캐시 우선 반환 (프리워밍된 Drive JSON) ─────────────────────────────
   if (!forceFresh) {
     try {
       var cachedStr = readCache_();
@@ -1282,6 +1298,8 @@ function refreshCache() {
     var bytes = writeCache_(buildPayload_());
     Logger.log('캐시 갱신 완료: ' + bytes + ' bytes, ' +
                Math.round((new Date().getTime() - t0) / 1000) + '초');
+    // 어노브 형식 캐시도 함께 (2026-12-01) — 실패해도 기존 캐시는 영향 없음
+    try { refreshUnCache(); } catch (ue) { Logger.log('어노브 형식 캐시 갱신 실패: ' + ue.message); }
   } catch (err) {
     Logger.log('캐시 갱신 실패: ' + err.message);   // 기존 캐시는 보존된다
     throw err;
