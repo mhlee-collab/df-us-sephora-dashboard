@@ -643,7 +643,7 @@ body[data-cty="ALL"] td.mt-cty{color:#1D2847 !important;}
   <div class="chart-card" style="position:relative;">
     <div class="leg-row" style="align-items:center;flex-wrap:wrap;gap:6px;">
       <div class="leg"><div class="leg-dot" style="background:#d97070;"></div><span id="salesLegLabel">Sales (.COM)</span></div>
-      <span class="cur-sw" title="매출 통화 — 달러 = 세포라 엑셀 원본 그대로 · 원화 = 날짜별 환율(2026-08-31까지 1,500원 · 09-01부터 1,400원)"><button class="on" data-cur="KRW" onclick="setMainCur('KRW')">₩ 원화</button><button data-cur="USD" onclick="setMainCur('USD')">$ 달러</button></span>
+      <span class="cur-sw" title="매출 통화 — 달러 = 세포라 엑셀 원본 그대로 · 원화 = 날짜별 분기 환율(1Q 1,450 · 2Q 1,500 · 3Q 1,450 · 4Q 1,330)"><button class="on" data-cur="KRW" onclick="setMainCur('KRW')">₩ 원화</button><button data-cur="USD" onclick="setMainCur('USD')">$ 달러</button></span>
       <button class="mkr-btn" id="btnCvrToggle" onclick="toggleCvr(this)" style="display:flex;align-items:center;gap:4px;"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#8878d0;"></span>CVR</button>
       <button class="mkr-btn active" id="btnVisitsToggle" onclick="toggleVisits(this)" style="display:flex;align-items:center;gap:4px;">
         <span style="font-size:12px;font-weight:700;line-height:1;color:#6aadd5;">+</span><span style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#6aadd5;"></span>Visits
@@ -714,7 +714,7 @@ body[data-cty="ALL"] td.mt-cty{color:#1D2847 !important;}
     <div class="chart-note" style="text-align:left;color:#999;margin-top:2px;" title="「전체」 월 값 = 미국(일별 합산) + 캐나다(세포라 월간 원본) · Visits·CVR은 캐나다 이커머스 기준 · 캐나다 주 자료는 주 마감일 기준 환율">
       <div class="note-row"><span class="note-tag">지표</span>미국 12개 · 캐나다·전체 3개(Visits·매출·CVR) — 「—」 = 자료 없음, 마우스를 올리면 이유</div>
       <div class="note-row"><span class="note-tag">캐나다 매출</span>주 단위만 (일 「—」 · 월은 TTL만)</div>
-      <div class="note-row"><span class="note-tag">통화</span>원본 USD → ₩1,500 (~8/31) · ₩1,400 (9/1~) · 유입 탭 캐나다는 C$ 기준이라 다름</div>
+      <div class="note-row"><span class="note-tag">통화</span>원본 USD → 분기 환율 ₩1,450(1Q) · ₩1,500(2Q) · ₩1,450(3Q) · ₩1,330(4Q) · 유입 탭 캐나다는 C$ 기준이라 다름</div>
     </div>
   </div>
 </div>
@@ -864,7 +864,7 @@ body[data-cty="ALL"] td.mt-cty{color:#1D2847 !important;}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
     <div class="sec-hdr" style="margin-bottom:0;flex:1;">Total Visits · Sales · CVR — Overview</div>
     <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
-    <span class="cur-sw" style="margin-right:8px;" title="원화 = 날짜별 환율 · 달러 = 미국 원본 · 캐나다는 C$ × (1,000 ÷ 미국 환율) = 2026-08-31까지 0.667 · 09-01부터 0.714 (캐나다 원화 ×1,000 기준과 맞춤)"><button class="on" data-chcur="KRW" onclick="setChCur('KRW')">₩ 원화</button><button data-chcur="USD" onclick="setChCur('USD')">$ 달러</button></span>
+    <span class="cur-sw" style="margin-right:8px;" title="원화 = 날짜별 환율 · 달러 = 미국 원본 · 캐나다는 C$ × (1,000 ÷ 미국 환율) = 1,450원 분기 0.690 · 1,500원 분기 0.667 · 1,330원 분기 0.752 (캐나다 원화 ×1,000 기준과 맞춤)"><button class="on" data-chcur="KRW" onclick="setChCur('KRW')">₩ 원화</button><button data-chcur="USD" onclick="setChCur('USD')">$ 달러</button></span>
     <button class="ads-p-btn" data-ch-period="monthly" onclick="setChPeriod(this,'monthly')">월</button>
     <button class="ads-p-btn active" data-ch-period="weekly" onclick="setChPeriod(this,'weekly')">주</button>
     <button class="ads-p-btn" data-ch-period="daily" onclick="setChPeriod(this,'daily')">일</button>
@@ -1017,7 +1017,7 @@ body[data-cty="ALL"] td.mt-cty{color:#1D2847 !important;}
   <div class="chart-card" style="margin-top:10px;">
     <div class="chart-sec-sub" style="margin-bottom:8px;">지표 확인용 표 (18개 지표 · 현재 필터 기준)</div>
     <div class="ads-tbl-wrap"><table class="ads-metric-tbl" id="adsTable1"></table></div>
-    <div class="chart-note" style="text-align:left;color:#999;margin-top:6px;">Sales·ROAS = 전환 매출(달러) → 원 환산(2026-08-31까지 1,500원 · 2026-09-01부터 1,400원/달러, 대시보드 표준 트렌드 환율 기준) ÷ 최종 광고비(원). 광고비는 raw 산정 환율(1,450원/달러) 기준이라 Sales와 적용 환율이 다름 — 관행상 병존하는 기준으로 반영.</div>
+    <div class="chart-note" style="text-align:left;color:#999;margin-top:6px;">Sales·ROAS = 전환 매출(달러) → 원 환산(분기 환율 1Q 1,450 · 2Q 1,500 · 3Q 1,450 · 4Q 1,330원/달러, 대시보드 표준 트렌드 환율 기준) ÷ 최종 광고비(원). 광고비는 raw 산정 환율(1,450원/달러) 기준이라 Sales와 적용 환율이 다름 — 관행상 병존하는 기준으로 반영.</div>
   </div>
 </div>
 <!-- Chart 2: Meta 캠페인 목표별 -->
@@ -1103,7 +1103,7 @@ body[data-cty="ALL"] td.mt-cty{color:#1D2847 !important;}
   <div class="chart-card" style="margin-top:10px;">
     <div class="chart-sec-sub" style="margin-bottom:8px;">지표 확인용 표 (18개 지표 · 현재 필터 기준)</div>
     <div class="ads-tbl-wrap"><table class="ads-metric-tbl" id="adsTable2"></table></div>
-    <div class="chart-note" style="text-align:left;color:#999;margin-top:6px;">Sales·ROAS = 전환 매출(달러) → 원 환산(2026-08-31까지 1,500원 · 2026-09-01부터 1,400원/달러, 대시보드 표준 트렌드 환율 기준) ÷ 최종 광고비(원). 광고비는 raw 산정 환율(1,450원/달러) 기준이라 Sales와 적용 환율이 다름 — 관행상 병존하는 기준으로 반영.</div>
+    <div class="chart-note" style="text-align:left;color:#999;margin-top:6px;">Sales·ROAS = 전환 매출(달러) → 원 환산(분기 환율 1Q 1,450 · 2Q 1,500 · 3Q 1,450 · 4Q 1,330원/달러, 대시보드 표준 트렌드 환율 기준) ÷ 최종 광고비(원). 광고비는 raw 산정 환율(1,450원/달러) 기준이라 Sales와 적용 환율이 다름 — 관행상 병존하는 기준으로 반영.</div>
   </div>
 </div>
 <!-- Chart 3: TikTok 캠페인 목표별 -->
@@ -1186,7 +1186,7 @@ body[data-cty="ALL"] td.mt-cty{color:#1D2847 !important;}
   <div class="chart-card" style="margin-top:10px;">
     <div class="chart-sec-sub" style="margin-bottom:8px;">지표 확인용 표 (18개 지표 · 현재 필터 기준)</div>
     <div class="ads-tbl-wrap"><table class="ads-metric-tbl" id="adsTable3"></table></div>
-    <div class="chart-note" style="text-align:left;color:#999;margin-top:6px;">Sales·ROAS = 전환 매출(달러) → 원 환산(2026-08-31까지 1,500원 · 2026-09-01부터 1,400원/달러, 대시보드 표준 트렌드 환율 기준) ÷ 최종 광고비(원). 광고비는 raw 산정 환율(1,450원/달러) 기준이라 Sales와 적용 환율이 다름 — 관행상 병존하는 기준으로 반영.</div>
+    <div class="chart-note" style="text-align:left;color:#999;margin-top:6px;">Sales·ROAS = 전환 매출(달러) → 원 환산(분기 환율 1Q 1,450 · 2Q 1,500 · 3Q 1,450 · 4Q 1,330원/달러, 대시보드 표준 트렌드 환율 기준) ÷ 최종 광고비(원). 광고비는 raw 산정 환율(1,450원/달러) 기준이라 Sales와 적용 환율이 다름 — 관행상 병존하는 기준으로 반영.</div>
   </div>
 </div>
 </div><!-- /stMedia -->
@@ -1326,7 +1326,7 @@ body[data-cty="ALL"] td.mt-cty{color:#1D2847 !important;}
 
   <div id="onsBody">
     <div id="onsCampRow" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
-    <div class="sec-hdr" style="display:flex;align-items:center;gap:10px;">Banner · PLA · Total 성과 요약 <span class="cur-sw" title="원화 = 달러 원본 × 기간 환율(2026-08-31까지 1,500원 · 09-01부터 1,400원) · 달러 = 세포라 브랜드포털 원본"><button class="on" data-onscur="KRW" onclick="setOnsCur('KRW')">₩ 원화</button><button data-onscur="USD" onclick="setOnsCur('USD')">$ 달러</button></span></div>
+    <div class="sec-hdr" style="display:flex;align-items:center;gap:10px;">Banner · PLA · Total 성과 요약 <span class="cur-sw" title="원화 = 달러 원본 × 기간 분기 환율(1Q 1,450 · 2Q 1,500 · 3Q 1,450 · 4Q 1,330) · 달러 = 세포라 브랜드포털 원본"><button class="on" data-onscur="KRW" onclick="setOnsCur('KRW')">₩ 원화</button><button data-onscur="USD" onclick="setOnsCur('USD')">$ 달러</button></span></div>
     <div class="kpi-row" id="onsSummary" style="grid-template-columns:repeat(3,1fr);padding:0"></div>
     <div class="chart-card" id="onsBudget" style="margin-top:12px"></div>
 
@@ -1560,11 +1560,14 @@ body[data-cty="ALL"] td.mt-cty{color:#1D2847 !important;}
 
 </style>
 <script>
-// ─── 환율 (USD → 원) · 2026-10-11 결정 ─────────────────────────────────────────
-// 2026-08-31까지 1,500원 · 2026-09-01부터 1,400원. 대시보드의 달러→원 환산은 전부 fxRate 하나를 거친다.
+// ─── 환율 (USD → 원) · 2026-12-08 분기 기준으로 변경 (이전: 8/31까지 1,500 · 9/1부터 1,400) ──────
+// 분기별 고정 — 1Q(1~3월) 1,450 · 2Q(4~6월) 1,500 · 3Q(7~9월) 1,450 · 4Q(10~12월) 1,330. 연도와 무관하게 날짜의 월로 판정.
+// 대시보드의 달러→원 환산은 전부 fxRate 하나를 거친다.
 // 판정 기준일: 일 자료 = 그 날짜 · 주 자료 = 주 마감일(토요일) · 월 자료 = 그 달 1일.
 // 여러 기간의 합계는 기간마다 그 기간 환율로 환산한 뒤 더한다(달러 합계에 환율 하나를 곱하지 않는다).
-const FX_CUT='2026-09-01', FX_OLD=1500, FX_NEW=1400;
+const FX_Q=[1450,1500,1450,1330];   // 분기(1~4Q)별 원/달러
+function fxQ_(s){ return FX_Q[Math.floor((+s.slice(5,7)-1)/3)]; }   // 'YYYY-MM-DD' → 그 분기 환율
+function fxToday_(){ const t=new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-01'; }
 const FX_W1_END='2026-02-07';   // 세포라 회계연도 2026 W1 마감일(토) — W24 = 7/18 마감에서 역산. 'Wnn' 라벨 판정용(2026 회계연도 전용)
 function fxDay_(d){             // 여러 날짜 표기 → 'YYYY-MM-DD' (판정 불가면 null)
   if(d==null||d==='')return null;
@@ -1580,7 +1583,7 @@ function fxDay_(d){             // 여러 날짜 표기 → 'YYYY-MM-DD' (판정
   if((m=s.match(/^W(\d{1,2})$/i))){const t=new Date(FX_W1_END+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+(+m[1]-1)*7);return t.toISOString().slice(0,10);}   // 주차 'W31' → 마감일
   return null;
 }
-function fxRate(d){ const s=fxDay_(d); return (s==null||s>=FX_CUT)?FX_NEW:FX_OLD; }   // 날짜를 알 수 없으면 최신 환율
+function fxRate(d){ const s=fxDay_(d); return fxQ_(s==null?fxToday_():s); }   // 날짜를 알 수 없으면 오늘이 속한 분기 환율
 (function(){
   var D=null, _bmDone=false;
   var _root=null;
@@ -1614,10 +1617,10 @@ const NAVY='#1D2847',RED='#c8102e',ROSE='#D9A89A',SPEND='#F4B942',CLICKS='#3D85C
       PINK='#d97070',GRID='rgba(0,0,0,0.07)',MUTED='#9ca3af',GREEN='#1E7C43',NS='http://www.w3.org/2000/svg';
 const usd=v=>'$'+Math.round(v).toLocaleString();
 const won=(v,p)=>'₩'+(v*fxRate(p)/1e8).toFixed(2)+'억';   // p = 그 값의 주차 라벨(예: CW)
-// FX: 근사 — 누계(세포라 YTD 달러 열)는 기간별 값이 없어, W31(9/5 마감) 이후 주간 매출(B&M+.COM) 합만 그 주 환율로,
-//     나머지(= YTD − 이후 주간 합, 2026-08-29 마감 주까지분)는 1,500원으로 환산한다. 세포라 소급 조정 차이는 1,500원 쪽에 들어간다.
-const wonYtd=v=>{let post=0,postK=0;D.weeks.forEach((w,i)=>{const r=fxRate(w);if(r===FX_OLD)return;const x=(D.wk_bm[i]||0)+(D.wk_com[i]||0);post+=x;postK+=x*r;});
-  return '₩'+(((v-post)*FX_OLD+postK)/1e8).toFixed(2)+'억';};
+// FX: 근사 — 누계(세포라 YTD 달러 열)는 기간별 값이 없어, 주간 매출(B&M+.COM)을 주마다 그 주(마감일) 분기 환율로 환산해 더하고,
+//     나머지(= 누계 − 주간 합: 목록 이전 주·세포라 소급 조정 차이)는 목록 첫 주의 환율로 환산한다 (2026-12-08 분기 환율)
+const wonYtd=v=>{let sum=0,sumK=0;D.weeks.forEach((w,i)=>{const x=(D.wk_bm[i]||0)+(D.wk_com[i]||0);sum+=x;sumK+=x*fxRate(w);});
+  return '₩'+(((v-sum)*fxRate(D.weeks[0])+sumK)/1e8).toFixed(2)+'억';};
 const bmTip=BMQ('bmTip');
 function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
 function txt(x,y,s,o){const t=el('text',Object.assign({x:x,y:y,fill:MUTED,'font-size':9},o||{}));t.textContent=s;return t;}
@@ -2115,7 +2118,7 @@ BMQ('stBtns').addEventListener('click',e=>{const b=e.target.closest('button');if
   <div class="filter-block"><div class="filter-lbl">지표</div>
     <div style="display:flex;gap:5px"><button class="btn on" data-m="s">매출</button><button class="btn" data-m="u">판매수량</button></div></div>
   <div class="filter-block"><div class="filter-lbl">통화</div>
-    <span class="cur-sw" style="margin-top:3px" title="금액 통화 — 달러 = 세포라 원본 · 원화 = 날짜별 환율(2026-08-31까지 1,500원 · 09-01부터 1,400원) · 요약·차트·표 모두"><button class="on sk-cur" data-c="K" onclick="skuSetCur_('K')">₩ 원화</button><button class="sk-cur" data-c="U" onclick="skuSetCur_('U')">$ 달러</button></span></div>
+    <span class="cur-sw" style="margin-top:3px" title="금액 통화 — 달러 = 세포라 원본 · 원화 = 날짜별 분기 환율(1Q 1,450 · 2Q 1,500 · 3Q 1,450 · 4Q 1,330) · 요약·차트·표 모두"><button class="on sk-cur" data-c="K" onclick="skuSetCur_('K')">₩ 원화</button><button class="sk-cur" data-c="U" onclick="skuSetCur_('U')">$ 달러</button></span></div>
  </div>
  <div class="grp" style="align-self:flex-end;padding-bottom:5px"><span class="lb" id="sk_rangeLb"></span></div>
 </div>
@@ -2131,7 +2134,7 @@ BMQ('stBtns').addEventListener('click',e=>{const b=e.target.closest('button');if
 </div>
 <div class="sec-hdr"><span class="bar"></span>SKU별 상세 <span class="cty-badge us" id="skDetBadge" title="국가 칩과 무관하게 미국 값입니다. 캐나다 자료는 있으나 이번 국가 분리 범위가 아닙니다.">미국 기준</span> <span class="note" id="sk_tblNote"></span>
   <span style="display:flex;gap:5px;align-items:center;order:9"><span class="lb">금액</span>
-  <span class="cur-sw" title="금액 통화 — 달러 = 세포라 원본 · 원화 = 날짜별 환율(2026-08-31까지 1,500원 · 09-01부터 1,400원)"><button class="on" id="sk_curK">₩ 원화(백만원)</button><button id="sk_curU">$ 달러</button></span></span></div>
+  <span class="cur-sw" title="금액 통화 — 달러 = 세포라 원본 · 원화 = 날짜별 분기 환율(1Q 1,450 · 2Q 1,500 · 3Q 1,450 · 4Q 1,330)"><button class="on" id="sk_curK">₩ 원화(백만원)</button><button id="sk_curU">$ 달러</button></span></span></div>
 <div class="cty-why" id="skDetCaNote" style="display:none;margin:0 0 6px;font-size:11px;color:#7B3F1D"></div>
 <div class="chart-card"><div class="tw"><table id="sk_tbl"></table></div><div class="foot" id="sk_tblFoot"></div></div>
 <div class="warn" id="sk_warnBox"></div>
@@ -2530,7 +2533,7 @@ BMQ('stBtns').addEventListener('click',e=>{const b=e.target.closest('button');if
       '<div class="fn"><b>③</b><span>기회손실 = 품절매장수 × (그 주 B&M 수량 ÷ 재고보유매장수) × 정가<ul>'+
         '<li>모든 주차의 합계이며 중복 없이 1회씩 더하여 계산함.</li>'+
         '<li>기존 주간 엑셀리포트와 ±1% 일치 검증 완료</li></ul></span></div>'+
-      '<div class="fn"><b>④</b><span>금액 단위: 세포라 원본 USD에 환율(2026-08-31까지 1,500원 · 2026-09-01부터 1,400원)을 적용하여 KRW 계산. 주 단위는 주 마감일 기준이며, 여러 기간 합계는 기간별로 환산한 뒤 더함</span></div>'+
+      '<div class="fn"><b>④</b><span>금액 단위: 세포라 원본 USD에 분기 환율(1Q 1,450 · 2Q 1,500 · 3Q 1,450 · 4Q 1,330)을 적용하여 KRW 계산. 주 단위는 주 마감일 기준이며, 여러 기간 합계는 기간별로 환산한 뒤 더함</span></div>'+
       '<div class="fn"><b>⑤</b><span>「—」는 0이 아니라 원천 자체가 없음을 뜻함<ul>'+
         '<li>예시: 판매가 0이던 날은 0으로 표시</li></ul></span></div>'+
       '<div class="fn"><b>⑥</b><span>평균 = 표시 기간 합계 ÷ 표시 기간 수. <b>진행 중인 기간도 포함</b>해 계산하므로, 진행 중 구간이 있으면 평균이 낮게 나온다</span></div>'+
@@ -2739,7 +2742,7 @@ BMQ('stBtns').addEventListener('click',e=>{const b=e.target.closest('button');if
     <div class="leg-row" style="align-items:center;flex-wrap:wrap;gap:6px;">
       <div class="leg" id="onlSalesLeg"><div class="leg-dot" style="background:#d97070;"></div><span>Sales (포털)</span></div>
       <label id="onlBmWrap" title="켜면 포털 온라인 매출 위에 B&amp;M(매장) 실매출을 다른 색으로 쌓아 보여 줍니다. B&amp;M = 통합 대시보드 B&amp;M과 같은 값(Location 파일 매장 순매출)" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#444;cursor:pointer;margin-right:4px;"><input type="checkbox" id="onlBmChk" onchange="setOnlBm(this.checked)" style="margin:0;cursor:pointer;">B&amp;M 매출 포함</label>
-      <span class="cur-sw" title="달러 = 포털 원본 · 원화 = 날짜별 환율(2026-08-31까지 1,500원 · 09-01부터 1,400원)"><button class="on" data-ocur="KRW" onclick="setOnlCur('KRW')">₩ 원화</button><button data-ocur="USD" onclick="setOnlCur('USD')">$ 달러</button></span>
+      <span class="cur-sw" title="달러 = 포털 원본 · 원화 = 날짜별 분기 환율(1Q 1,450 · 2Q 1,500 · 3Q 1,450 · 4Q 1,330)"><button class="on" data-ocur="KRW" onclick="setOnlCur('KRW')">₩ 원화</button><button data-ocur="USD" onclick="setOnlCur('USD')">$ 달러</button></span>
       <button class="mkr-btn active" data-onl-show="visits" onclick="toggleOnl(this)">Visits</button>
       <button class="mkr-btn" data-onl-show="cvr" onclick="toggleOnl(this)">CVR</button>
       <button class="mkr-btn" data-onl-show="ad" onclick="toggleOnl(this)">페이드 비용</button>
@@ -2863,7 +2866,7 @@ async function loadEventsFromServer() {
   }
 }
 // ─── STATE ────────────────────────────────────────────────────────────────────
-// 환율: 고정 상수(USD_TO_KRW) 폐지 — 날짜별 환율 fxRate(날짜) 사용 (첫 <script> 상단 정의 · 2026-08-31까지 1,500원 · 2026-09-01부터 1,400원)
+// 환율: 고정 상수(USD_TO_KRW) 폐지 — 날짜별 환율 fxRate(날짜) 사용 (첫 <script> 상단 정의 · 분기 환율 1Q 1,450 · 2Q 1,500 · 3Q 1,450 · 4Q 1,330)
 let selMonths = new Set(), selWeeks = new Set(), selCats = new Set(), selSkus = new Set(), selEvType = new Set(['KOL']);
 // ─── ADS STATE ────────────────────────────────────────────────────────────────
 const ADS_RAW = [];
@@ -3580,7 +3583,7 @@ function sumData(arr) {
 // ─── KPI ──────────────────────────────────────────────────────────────────────
 const KPI_NOTES = {
   visits:     '세포라 웹사이트/앱에서 특정 제품(SKU)과 상호작용한 세션. (제품 페이지 또는 퀵룩 보기, 장바구니에 담기, 상품이 포함된 장바구니 보기, 주문 확인, 좋아하는 목록 보기)',
-  sales:      'Sephora 실매출 기준 (환율: 2026-08-31까지 1,500원 · 2026-09-01부터 1,400원, 일자별 환산 후 합산)',
+  sales:      'Sephora 실매출 기준 (환율: 분기별 1Q 1,450 · 2Q 1,500 · 3Q 1,450 · 4Q 1,330, 일자별 환산 후 합산)',
   cvr:        '주문 수량 / Visits TY × 100',
   roas_total: '전체 매출 ÷ 전체 광고비(페이드 + 브랜딩 + KOL + 채널마케팅 + 매장 행사 + 퍼포먼스 기타). 월/주 단위로 집계되며, 기간을 일부만 선택해도 해당 월·주의 광고비 전액이 반영됩니다. 월 마감 전이라 광고비가 아직 입력되지 않은 기간은 매출·광고비 양쪽에서 제외하고 계산합니다.',
   roas_com:   '닷컴 매출 ÷ (페이드 + 세포라 온사이트). 월/주 단위로 집계되며, 기간을 일부만 선택해도 해당 월·주의 광고비 전액이 반영됩니다. 월 마감 전이라 광고비가 아직 입력되지 않은 기간은 매출·광고비 양쪽에서 제외하고 계산합니다.'
@@ -3714,7 +3717,7 @@ function renderKPI() {
     let denom = 0;
     costLabels.forEach(function(l) { denom += sumCost(roasP, l, keys); });
     // 🛑 분자는 세포라 원본 USD, 분모(DEMAND.cost = '세포라 대시보드용' [비용] 블록 ⑲)는 원화다.
-    //    환산하지 않으면 ROAS 가 1,400~1,500배 작게 나와 0% 로 표시된다. 분자는 날짜별 환율로 환산한 원화(sumData)를 쓴다.
+    //    환산하지 않으면 ROAS 가 1,330~1,500배 작게 나와 0% 로 표시된다. 분자는 날짜별 환율로 환산한 원화(sumData)를 쓴다.
     return { denom: denom, sales: agg.salesK, com: agg.comK, keys: keys };
   }
   const RT = roasScope(data, bucketKeys, ['광고비 총계']);
@@ -3889,7 +3892,7 @@ function getMainChartData() {
     byP[k].sales_com   += sb.com||0;
     byP[k].sales_bam   += sb.bam||0;
     byP[k].sales_total += sb.total||0;
-    // 원화 — 날짜마다 그 날짜 환율로 환산해 더한다 (주·월 버킷이 2026-09-01 을 걸쳐도 맞다)
+    // 원화 — 날짜마다 그 날짜 환율로 환산해 더한다 (주·월 버킷이 분기 경계를 걸쳐도 맞다)
     var fx = fxRate(d.date);
     byP[k].sales_com_krw   += (sb.com||0)*fx;
     byP[k].sales_bam_krw   += (sb.bam||0)*fx;
@@ -5107,16 +5110,15 @@ function ctySkuCaRender_() {
     return usdMode ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
                    : (vK / 1e6).toFixed(1);
   };
-  // FX: YTD 매출(누계)은 기간별 값이 없어 = 같은 SKU의 마지막 1,500원 달(≤2608) YTD × 1,500 + 그 뒤 증가분 × 그 달 환율.
-  //     그 SKU의 2608 이전 행이 없거나(신규 SKU 등) YTD 가 줄었으면(회계연도 교체) 근사 — 행의 년월 환율로 전액 환산한다
-  var ytdBase = {};
-  rows.forEach(function(r){ if (r.ytd == null || fxRate(r.ym) !== FX_OLD) return; var b = ytdBase[r.sku]; if (!b || r.ym > b.ym) ytdBase[r.sku] = r; });
-  var ytdK = function(r){
-    if (r.ytd == null) return null;
-    var fx = fxRate(r.ym), b = ytdBase[r.sku];
-    if (fx === FX_OLD || !b || r.ytd < b.ytd) return r.ytd * fx;
-    return b.ytd * FX_OLD + (r.ytd - b.ytd) * fx;
-  };
+  // FX: YTD 매출(누계)은 기간별 값이 없어 = SKU별로 달 순서대로 「전달 대비 증가분 × 그 달 분기 환율」을 이어 더한다 (2026-12-08 분기 환율).
+  //     그 SKU의 첫 행이거나 YTD 가 줄었으면(회계연도 교체) 그 행의 년월 환율로 전액 환산한다 (근사)
+  var ytdKm = new Map(), ytdPrev = {};
+  rows.filter(function(r){ return r.ytd != null; }).slice().sort(function(a, b){ return a.ym < b.ym ? -1 : a.ym > b.ym ? 1 : 0; }).forEach(function(r){
+    var p = ytdPrev[r.sku], fx = fxRate(r.ym);
+    var k = (!p || r.ytd < p.r.ytd) ? r.ytd * fx : p.k + (r.ytd - p.r.ytd) * fx;
+    ytdKm.set(r, k); ytdPrev[r.sku] = { r: r, k: k };
+  });
+  var ytdK = function(r){ return r.ytd == null ? null : ytdKm.get(r); };
   var num = function(v){ return v == null ? '<span class="cty-na">—</span>' : Math.round(v).toLocaleString('ko-KR'); };
   // 월매출 합계는 원값을 먼저 더한 월 합계(monthly)를 쓴다 — 센트 반올림된 SKU 행을 더하면 몇 센트 어긋난다
   var mSales = function(ym, fallback){ var m = (c.monthly || []).find(function(x){ return x.ym === ym; }); return m ? m.sales : Math.round(fallback * 100) / 100; };
@@ -5137,7 +5139,7 @@ function ctySkuCaRender_() {
        + '<td>' + money(mSales(ym, t.sales), mSales(ym, t.sales) * fx) + '</td><td>' + num(t.qty) + '</td><td>' + num(t.inv) + '</td><td>' + money(Math.round(t.invR * 100) / 100, t.invR * fx) + '</td><td>' + money(Math.round(t.ytd * 100) / 100, t.ytdK) + '</td></tr>';
   });
   tbl.innerHTML = h + '</tbody>';
-  foot.innerHTML = '캐나다 월간 ' + yms.length + '개월 (' + yms.slice().reverse().join('·') + ') · 월매출은 B&amp;M+.COM 합계(채널 구분 없음) · 환율: 2026-08-31까지 1,500원 · 2026-09-01부터 1,400원 (미국과 같음 — 세포라 엑셀의 캐나다 값도 USD · 행의 년월 기준, YTD는 8월까지분 1,500원 + 9월 이후 증가분 1,400원) · 캐나다는 SKU별 주간 자료가 없어 월 단위만 있습니다 · 합계행의 기말재고 소매가·YTD는 SKU 행(센트 단위)을 더한 값이라 원본 합계와 몇 센트 다를 수 있습니다';
+  foot.innerHTML = '캐나다 월간 ' + yms.length + '개월 (' + yms.slice().reverse().join('·') + ') · 월매출은 B&amp;M+.COM 합계(채널 구분 없음) · 환율: 분기별 1Q 1,450 · 2Q 1,500 · 3Q 1,450 · 4Q 1,330 (미국과 같음 — 세포라 엑셀의 캐나다 값도 USD · 행의 년월 기준, YTD는 달마다 증가분 × 그 달 분기 환율의 합) · 캐나다는 SKU별 주간 자료가 없어 월 단위만 있습니다 · 합계행의 기말재고 소매가·YTD는 SKU 행(센트 단위)을 더한 값이라 원본 합계와 몇 센트 다를 수 있습니다';
 }
 (function(){
   var bind = function(){
@@ -5799,8 +5801,8 @@ function ctyChannelFill_() {
     CH_RAW_US.forEach(function(u){ if (!caDates[u.date]) return; var k = u.date + '|' + u.channel; used[k] = 1; add(u, caByKey[k]); });
     ca.forEach(function(c){ var k = c.date + '|' + c.channel; if (!used[k]) add(null, c); });
   }
-  // 통화 스위치 「$ 달러」 (2026-10-13) — 시트 원화 = 미국 $ × 날짜 환율(1,500/1,400) · 캐나다 C$ × 1,000 이라
-  //   달러 = 원화 ÷ 날짜 환율 하나로 미국은 원본 $, 캐나다는 C$ × (1,000 ÷ 미국 환율)(8/31까지 0.667 · 9/1부터 0.714)이 된다
+  // 통화 스위치 「$ 달러」 (2026-10-13) — 시트 원화 = 미국 $ × 날짜 환율(시트·Code.gs 기준) · 캐나다 C$ × 1,000 이라
+  //   달러 = 원화 ÷ 날짜 환율 하나로 미국은 원본 $, 캐나다는 C$ × (1,000 ÷ 미국 환율)(분기 환율 1,450 → 0.690 · 1,500 → 0.667 · 1,330 → 0.752)이 된다
   if (CH_CUR === 'USD') rows = rows.map(function(r){ return Object.assign({}, r, { sales: (r.sales || 0) / fxRate(r.date) }); });
   CH_RAW.length = 0; rows.forEach(function(r){ CH_RAW.push(r); });
   var hint = document.getElementById('ctyChHint');
@@ -5808,8 +5810,8 @@ function ctyChannelFill_() {
     if (!ca) hint.innerHTML = '<span class="cty-na">캐나다 유입 자료가 아직 연결되지 않았습니다 (Apps Script 반영 후 표시) — 캐나다·전체를 골라도 아래는 미국 값</span>';
     else { var sp = ctyDateSpan_(ca); hint.innerHTML = '캐나다는 첫 매출일 ' + sp.from + '부터 (' + sp.to + '까지 · 그 전 닷컴 유입만 있는 날은 제외) · 「전체」는 캐나다 자료가 있는 날짜만 미국+캐나다로 합산'
       + '<br><span class="cty-fx">' + (CH_CUR === 'USD'   // 2026-10-14 통화 스위치에 맞춘 환율 안내
-        ? '달러 기준 — 미국 원본 $ / 캐나다 C$ × 0.667(8/31까지) · 0.714(9/1부터) = 1,000원 ÷ 미국 환율 → 미국 $와 합산'
-        : '원화 기준 — 미국 $ × 1,500원(8/31까지) · 1,400원(9/1부터) / 캐나다 C$ × 1,000원') + '</span>'; }
+        ? '달러 기준 — 미국 원본 $ / 캐나다 C$ × (1,000원 ÷ 미국 분기 환율: 1,450 → 0.690 · 1,500 → 0.667 · 1,330 → 0.752) → 미국 $와 합산'
+        : '원화 기준 — 미국 $ × 분기 환율(1Q 1,450 · 2Q 1,500 · 3Q 1,450 · 4Q 1,330) / 캐나다 C$ × 1,000원') + '</span>'; }
   }
   var usb = document.getElementById('usOnlyBadge');
   var chOn = document.getElementById('tabChannel') && document.getElementById('tabChannel').style.display !== 'none';
