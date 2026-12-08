@@ -40,17 +40,17 @@ var GATE_CHECKS = 'token,audience,verified_email,domain';
 var SPREADSHEET_PROP_KEY = 'SPREADSHEET_ID';
 var ALLOWED_DOMAIN = 'wyattcorp.com';
 
-// 환율 — 2026-08-31까지 1,500원 · 2026-09-01부터 1,400원 (2026-10-19 MJ 확정, UN_US 동일).
-// 판정 기준일: 일 자료 = 그 날짜 · 주 자료 = 주 마감일(토) · 월 자료 = 그 달 1일 · 불명 = 최신.
-// 🛑 시트 `환율_기준`(FX_CUT·FX_USD_OLD·FX_USD_NEW) · index.html fxRate · 로컬 스크립트와 네 곳이 같아야 한다.
+// 환율 — 분기 고정 1Q(1~3월) 1,450 · 2Q(4~6월) 1,500 · 3Q(7~9월) 1,450 · 4Q(10~12월) 1,330원, 연도 무관
+//        (2026-12-08 민경 결정, UN_US 동일. 이전: 8/31까지 1,500 · 9/1부터 1,400).
+// 판정 기준일: 일 자료 = 그 날짜 · 주 자료 = 주 마감일(토) · 월 자료 = 그 달 1일 · 불명 = 오늘.
+// 🛑 시트 `환율_기준`(FX_Q1~FX_Q4) · index.html fxRate · 로컬 스크립트와 네 곳이 같아야 한다.
 //    Code.gs 자체는 환산하지 않는다(파서는 USD만 낸다). 아래 값은 진단·동기화 검사·프런트 전달용.
-var FX_CUT     = '2026-09-01';
-var FX_USD_OLD = 1500;
-var FX_USD_NEW = 1400;
+var FX_Q = [1450, 1500, 1450, 1330];      // 1Q·2Q·3Q·4Q 원/달러
+function fxQ_(s) { return FX_Q[Math.floor((+s.slice(5, 7) - 1) / 3)]; }
 function fxRate_(d, tz) {                 // tz = ss.getSpreadsheetTimeZone()
   var s = '';
   if (d instanceof Date) {
-    if (isNaN(d.getTime())) return FX_USD_NEW;
+    if (isNaN(d.getTime())) d = new Date();
     s = Utilities.formatDate(d, tz, 'yyyy-MM-dd');
   } else {
     var t = String(d === null || d === undefined ? '' : d).trim(), m;
@@ -58,8 +58,8 @@ function fxRate_(d, tz) {                 // tz = ss.getSpreadsheetTimeZone()
       s = m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + (m[3] || '1')).slice(-2);
     }
   }
-  if (!s) return FX_USD_NEW;              // 날짜 불명 = 최신
-  return s >= FX_CUT ? FX_USD_NEW : FX_USD_OLD;
+  if (!s) s = Utilities.formatDate(new Date(), tz || Session.getScriptTimeZone(), 'yyyy-MM-dd');   // 날짜 불명 = 오늘 분기
+  return fxQ_(s);
 }
 
 // 🛑 이 대시보드의 접근 게이트는 아래 verifyToken_() 이 전부다.
@@ -388,8 +388,8 @@ function buildPayload_() {
     ok:        true,
     v:         CODE_VERSION,
     tz:        ss.getSpreadsheetTimeZone(),
-    usdToKrw:  FX_USD_OLD,                                   // 하위호환 — 구버전 index.html 전용. 새 프런트는 읽지 않는다
-    fx:        { cut: FX_CUT, old: FX_USD_OLD, neu: FX_USD_NEW },
+    usdToKrw:  FX_Q[3],                                      // 하위호환 — 구버전 index.html 전용. 새 프런트는 읽지 않는다
+    fx:        { q: FX_Q },
     excludedChannels: EXCLUDED_CHANNELS,
     range:     { start: dates[0] || null, end: dates[dates.length - 1] || null, days: dates.length },
     weeks:     weeks,
@@ -566,12 +566,11 @@ function parseChannel_(ss, warnings) {
 function fxSheetCheck_(ss, warnings) {
   var tz = ss.getSpreadsheetTimeZone();
   try {
-    var cut = ss.getRangeByName('FX_CUT'), o = ss.getRangeByName('FX_USD_OLD'), n = ss.getRangeByName('FX_USD_NEW');
-    if (!cut || !o || !n) { warnings.push('환율_기준 이름 범위(FX_CUT·FX_USD_OLD·FX_USD_NEW)가 없습니다'); return; }
-    var c = cut.getValue(), cs = c instanceof Date ? Utilities.formatDate(c, tz, 'yyyy-MM-dd') : String(c).trim();
-    if (cs !== FX_CUT || +o.getValue() !== FX_USD_OLD || +n.getValue() !== FX_USD_NEW)
-      warnings.push('환율 불일치 — 시트 ' + cs + ' · ' + o.getValue() + ' · ' + n.getValue()
-                    + ' / Code.gs ' + FX_CUT + ' · ' + FX_USD_OLD + ' · ' + FX_USD_NEW);
+    var r = [1, 2, 3, 4].map(function (i) { return ss.getRangeByName('FX_Q' + i); });
+    if (r.some(function (x) { return !x; })) { warnings.push('환율_기준 이름 범위(FX_Q1~FX_Q4)가 없습니다'); return; }
+    var v = r.map(function (x) { return +x.getValue(); });
+    if (v.some(function (x, i) { return x !== FX_Q[i]; }))
+      warnings.push('환율 불일치 — 시트 ' + v.join(' · ') + ' / Code.gs ' + FX_Q.join(' · '));
   } catch (e) { warnings.push('환율_기준 확인 실패: ' + e.message); }
 }
 
@@ -1429,8 +1428,8 @@ function checkTotals() {
     ? '✘ 불일치 — ' + bad.map(function (c) {
         var ratio = base !== 0 ? (c.v / base) : 0;
         return c.n + ' $' + c.v.toFixed(2)
-             // 9/1 이후가 섞이면 비율이 1,400~1,500 사이로 나온다 (기간별 환율)
-             + (ratio > FX_USD_NEW - 1 && ratio < FX_USD_OLD + 1 ? ' (' + ratio.toFixed(1) + '배 → KRW 파생열을 읽고 있다)'
+             // 분기 환율이 섞이면 비율이 1,330~1,500 사이로 나온다 (기간별 환율)
+             + (ratio > Math.min.apply(null, FX_Q) - 1 && ratio < Math.max.apply(null, FX_Q) + 1 ? ' (' + ratio.toFixed(1) + '배 → KRW 파생열을 읽고 있다)'
                 : c.v === 0 ? ' (0 — 탭/헤더를 못 읽었다. warnings 확인)' : ' (' + ratio.toFixed(4) + '배)');
       }).join(' / ')
     : '✔ 전부 일치';

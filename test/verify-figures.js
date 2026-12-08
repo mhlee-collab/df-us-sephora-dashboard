@@ -81,7 +81,7 @@ const allD = [...new Set(commerce.concat(channel).map(r => r.date))].sort();
 
 const payload = {
   // usdToKrw 는 Code.gs 가 하위호환으로 계속 보낸다(새 화면은 읽지 않고 fx 로 동기화만 검사한다)
-  ok: true, tz: 'Asia/Seoul', usdToKrw: 1500, fx: { cut: '2026-09-01', old: 1500, neu: 1400 },
+  ok: true, tz: 'Asia/Seoul', usdToKrw: 1330, fx: { q: [1450, 1500, 1450, 1330] },
   excludedChannels: EXCLUDED,
   range: { start: allD[0], end: allD[allD.length - 1], days: allD.length },
   weeks, channels, meta: {}, commerce, channel, salesDaily,
