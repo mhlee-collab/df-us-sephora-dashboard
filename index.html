@@ -7595,7 +7595,44 @@ async function verifyGoogleToken(token) {
     document.getElementById('loginErr').textContent = '로그인 오류: ' + e.message;
   }
 }
+// ═══ US 환율 기준 변경 공지 팝업 — 2026-12-09 게시, 12/23까지(한국시간) 로그인 후 1회 표시(닫으면 이 브라우저에서 다시 안 뜸). 다른 공지와 겹치면 이 공지만 띄운다. 문구는 민경 지정
+function showFxNotice_() {
+  var FX_NOTICE = { id: 'fx-261208', key: 'sephora_fx_notice_seen', until: '2026-12-24T00:00:00+09:00' };   // 함수 안에 둬서 스크립트 로드 순서와 무관
+  if (Date.now() >= Date.parse(FX_NOTICE.until)) return false;
+  try { if (localStorage.getItem(FX_NOTICE.key) === FX_NOTICE.id) return false; } catch (e) {}
+  if (document.getElementById('fxNotice')) return true;
+  var d = document.createElement('div');
+  d.id = 'fxNotice';
+  d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(29,40,71,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+  var cell = 'padding:6px 12px;border-bottom:1px solid #EBEBEF;text-align:center';
+  var head = 'background:#F6F7FA;color:#1D2847;font-weight:700;padding:7px 12px;border-bottom:1px solid #DADDE5;text-align:center;white-space:nowrap';
+  var rate = function (m) { return m <= 3 ? '1,450' : m <= 6 ? '1,500' : m <= 9 ? '1,450' : '1,330'; };
+  var rows = '';
+  for (var i = 1; i <= 6; i++) rows += '<tr><td style="' + cell + '">' + i + '월</td><td style="' + cell + ';font-weight:700;border-right:1px solid #DADDE5">' + rate(i) + '</td><td style="' + cell + '">' + (i + 6) + '월</td><td style="' + cell + ';font-weight:700">' + rate(i + 6) + '</td></tr>';
+  var tbl = '<table style="width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.5;margin-top:10px"><thead><tr>'
+    + '<th style="' + head + '">월</th><th style="' + head + ';border-right:1px solid #DADDE5">환율 (원/$)</th><th style="' + head + '">월</th><th style="' + head + '">환율 (원/$)</th>'
+    + '</tr></thead><tbody>' + rows + '</tbody></table>';
+  d.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="fxNoticeT" style="background:#fff;border-radius:12px;max-width:460px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25);overflow:hidden;color:#333;word-break:keep-all;border-top:6px solid #1D2847">'
+    + '<div style="padding:20px 22px 6px;font-size:14px;line-height:1.75">'
+    + '<p style="margin:0">업데이트 상황 공지드립니다.</p>'
+    + '<div id="fxNoticeT" style="margin:12px 0 0;font-weight:700;font-size:16px;color:#1D2847">US 환율 기준 변경 (12/8)</div>'
+    + tbl
+    + '<p style="margin:14px 0 0">참고 부탁드립니다.</p>'
+    + '</div>'
+    + '<div style="display:flex;justify-content:flex-end;padding:14px 22px 18px">'
+    + '<button type="button" id="fxNoticeClose" style="background:#1D2847;color:#fff;border:none;border-radius:6px;padding:8px 26px;font-size:14px;cursor:pointer">확인</button>'
+    + '</div></div>';
+  document.body.appendChild(d);
+  function close() { try { localStorage.setItem(FX_NOTICE.key, FX_NOTICE.id); } catch (e) {} d.remove(); document.removeEventListener('keydown', onKey); }
+  function onKey(e) { if (e.key === 'Escape') close(); }
+  document.addEventListener('keydown', onKey);
+  d.addEventListener('click', function (e) { if (e.target === d) close(); });
+  document.getElementById('fxNoticeClose').onclick = close;
+  document.getElementById('fxNoticeClose').focus();
+  return true;
+}
 function onAuthSuccess(user) {
+  showFxNotice_();
   document.getElementById('loginOverlay').style.display = 'none';
   document.getElementById('userNm').textContent = user.name;
   document.getElementById('userEm').textContent = user.email;
