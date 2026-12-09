@@ -7595,9 +7595,9 @@ async function verifyGoogleToken(token) {
     document.getElementById('loginErr').textContent = '로그인 오류: ' + e.message;
   }
 }
-// ═══ US 환율 기준 변경 공지 팝업 — 2026-12-09 게시, 12/23까지(한국시간) 로그인 후 1회 표시(닫으면 이 브라우저에서 다시 안 뜸). 다른 공지와 겹치면 이 공지만 띄운다. 문구는 민경 지정
+// ═══ US 환율 기준 변경 공지 팝업 — 2026-12-09 게시, 12/23까지(한국시간) 로그인할 때마다 표시, 「다시 보지 않기」를 누르면 이 브라우저에서 그만 뜸(12/3 공지와 같은 방식, 민경 2026-12-09). 다른 공지와 겹치면 이 공지만 띄운다. 문구는 민경 지정
 function showFxNotice_() {
-  var FX_NOTICE = { id: 'fx-261208', key: 'sephora_fx_notice_seen', until: '2026-12-24T00:00:00+09:00' };   // 함수 안에 둬서 스크립트 로드 순서와 무관
+  var FX_NOTICE = { id: 'fx-261208', key: 'sephora_fx_notice_hide', until: '2026-12-24T00:00:00+09:00' };   // 함수 안에 둬서 스크립트 로드 순서와 무관
   if (Date.now() >= Date.parse(FX_NOTICE.until)) return false;
   try { if (localStorage.getItem(FX_NOTICE.key) === FX_NOTICE.id) return false; } catch (e) {}
   if (document.getElementById('fxNotice')) return true;
@@ -7619,15 +7619,17 @@ function showFxNotice_() {
     + tbl
     + '<p style="margin:14px 0 0">참고 부탁드립니다.</p>'
     + '</div>'
-    + '<div style="display:flex;justify-content:flex-end;padding:14px 22px 18px">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 22px 18px">'
+    + '<button type="button" id="fxNoticeHide" style="background:none;border:none;color:#999;font-size:12px;cursor:pointer;padding:4px 0;text-decoration:underline">다시 보지 않기</button>'
     + '<button type="button" id="fxNoticeClose" style="background:#1D2847;color:#fff;border:none;border-radius:6px;padding:8px 26px;font-size:14px;cursor:pointer">확인</button>'
     + '</div></div>';
   document.body.appendChild(d);
-  function close() { try { localStorage.setItem(FX_NOTICE.key, FX_NOTICE.id); } catch (e) {} d.remove(); document.removeEventListener('keydown', onKey); }
+  function close() { d.remove(); document.removeEventListener('keydown', onKey); }
   function onKey(e) { if (e.key === 'Escape') close(); }
   document.addEventListener('keydown', onKey);
   d.addEventListener('click', function (e) { if (e.target === d) close(); });
   document.getElementById('fxNoticeClose').onclick = close;
+  document.getElementById('fxNoticeHide').onclick = function () { try { localStorage.setItem(FX_NOTICE.key, FX_NOTICE.id); } catch (e) {} close(); };
   document.getElementById('fxNoticeClose').focus();
   return true;
 }
