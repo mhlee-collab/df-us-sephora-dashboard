@@ -45,8 +45,9 @@ var ALLOWED_DOMAIN = 'wyattcorp.com';
 // 판정 기준일: 일 자료 = 그 날짜 · 주 자료 = 주 마감일(토) · 월 자료 = 그 달 1일 · 불명 = 오늘.
 // 🛑 시트 `환율_기준`(FX_Q1~FX_Q4) · index.html fxRate · 로컬 스크립트와 네 곳이 같아야 한다.
 //    Code.gs 자체는 환산하지 않는다(파서는 USD만 낸다). 아래 값은 진단·동기화 검사·프런트 전달용.
-var FX_Q = [1450, 1500, 1450, 1330];      // 1Q·2Q·3Q·4Q 원/달러
-function fxQ_(s) { return FX_Q[Math.floor((+s.slice(5, 7) - 1) / 3)]; }
+var FX_Q = [1450, 1500, 1450, 1330];      // 2026년(이하) 1Q·2Q·3Q·4Q 원/달러
+var FX27 = [1330, 1330, 1330, 1330];      // 2027년 이후 1Q~4Q 원/달러 (2026-12-28 민경 결정: 2027 전부 1,330)
+function fxQ_(s) { return (+s.slice(0, 4) >= 2027 ? FX27 : FX_Q)[Math.floor((+s.slice(5, 7) - 1) / 3)]; }
 function fxRate_(d, tz) {                 // tz = ss.getSpreadsheetTimeZone()
   var s = '';
   if (d instanceof Date) {
@@ -389,7 +390,7 @@ function buildPayload_() {
     v:         CODE_VERSION,
     tz:        ss.getSpreadsheetTimeZone(),
     usdToKrw:  FX_Q[3],                                      // 하위호환 — 구버전 index.html 전용. 새 프런트는 읽지 않는다
-    fx:        { q: FX_Q },
+    fx:        { q: FX_Q, q27: FX27 },
     excludedChannels: EXCLUDED_CHANNELS,
     range:     { start: dates[0] || null, end: dates[dates.length - 1] || null, days: dates.length },
     weeks:     weeks,
@@ -566,6 +567,10 @@ function parseChannel_(ss, warnings) {
 function fxSheetCheck_(ss, warnings) {
   var tz = ss.getSpreadsheetTimeZone();
   try {
+    var r27 = [1, 2, 3, 4].map(function (i) { return ss.getRangeByName('FX27_Q' + i); });
+    if (r27.some(function (x) { return !x; })) warnings.push('환율_기준 이름 범위(FX27_Q1~FX27_Q4)가 없습니다');
+    else { var v27 = r27.map(function (x) { return Number(x.getValue()); });
+      if (v27.some(function (x, i) { return x !== FX27[i]; })) warnings.push('2027 환율 불일치 — 시트 ' + v27.join(' · ') + ' / Code.gs ' + FX27.join(' · ')); }
     var r = [1, 2, 3, 4].map(function (i) { return ss.getRangeByName('FX_Q' + i); });
     if (r.some(function (x) { return !x; })) { warnings.push('환율_기준 이름 범위(FX_Q1~FX_Q4)가 없습니다'); return; }
     var v = r.map(function (x) { return +x.getValue(); });
